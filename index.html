@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة الرياضيات - الصف الرابع</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Tajawal',Tahoma,Arial,sans-serif;
+  direction:rtl;
+  background:#0f0c29;
+  min-height:100vh;
+  color:#fff;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:radial-gradient(ellipse at 20% 50%,#1a0845 0%,transparent 60%),
+             radial-gradient(ellipse at 80% 20%,#0d2b6e 0%,transparent 50%),
+             radial-gradient(ellipse at 60% 80%,#1a0040 0%,transparent 50%);
+  pointer-events:none;
+  z-index:0;
+}
+
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle 3s infinite alternate}
+@keyframes twinkle{0%{opacity:.2;transform:scale(1)}100%{opacity:.8;transform:scale(1.3)}}
+
+.container{
+  position:relative;
+  z-index:1;
+  max-width:700px;
+  margin:0 auto;
+  padding:20px 16px 40px;
+}
+
+.header{
+  text-align:center;
+  padding:24px 20px 20px;
+  background:rgba(255,255,255,.05);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:24px;
+  margin-bottom:20px;
+  animation:slideDown .5s ease;
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+
+.header h1{
+  font-size:26px;font-weight:900;
+  background:linear-gradient(135deg,#ffd700,#ff9f43,#ff6b9d);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:4px;
+}
+.header p{font-size:14px;color:rgba(255,255,255,.6);margin-bottom:16px}
+
+.progress-bar{
+  background:rgba(255,255,255,.1);
+  border-radius:10px;height:10px;margin:10px 0;overflow:hidden;
+}
+.progress-fill{
+  background:linear-gradient(90deg,#ffd700,#ff6b9d);
+  height:100%;border-radius:10px;
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+
+.stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.stat{
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:20px;padding:5px 14px;
+  font-size:13px;font-weight:700;color:#ffd700;
+}
+
+.question-card{
+  background:rgba(255,255,255,.07);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:24px;
+  padding:24px 22px;
+  animation:fadeIn .4s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.q-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:14px;
+}
+.q-num{font-size:13px;color:rgba(255,255,255,.5);font-weight:600}
+.q-badge{
+  font-size:11px;font-weight:800;padding:3px 12px;border-radius:20px;
+  background:rgba(255,215,0,.15);color:#ffd700;border:1px solid rgba(255,215,0,.3);
+}
+
+.q-text{
+  font-size:18px;font-weight:700;
+  color:#fff;line-height:1.7;
+  text-align:center;margin-bottom:18px;
+  white-space:pre-line;
+}
+
+.fraction{
+  display:inline-flex;flex-direction:column;align-items:center;
+  vertical-align:middle;line-height:1.2;margin:0 3px;
+}
+.fraction .num{
+  border-bottom:2.5px solid currentColor;
+  padding-bottom:2px;font-size:.9em;font-weight:800;
+}
+.fraction .den{padding-top:2px;font-size:.9em;font-weight:800}
+
+.visual-area{
+  display:flex;justify-content:center;align-items:center;
+  margin-bottom:16px;padding:12px;
+  background:rgba(255,255,255,.05);
+  border-radius:16px;border:1px solid rgba(255,255,255,.08);
+}
+.visual-area svg text{fill:#ddd}
+
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{
+  padding:14px 16px;
+  border:1.5px solid rgba(255,255,255,.2);
+  border-radius:14px;cursor:pointer;
+  font-size:16px;font-weight:700;
+  text-align:center;
+  background:rgba(255,255,255,.07);
+  color:#fff;
+  transition:all .2s;
+  position:relative;overflow:hidden;
+}
+.opt::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,215,0,.1),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.opt:hover{
+  border-color:rgba(255,215,0,.6);
+  background:rgba(255,215,0,.1);
+  transform:translateY(-2px);
+}
+.opt:hover::before{opacity:1}
+.opt.correct{
+  background:rgba(39,174,96,.25)!important;
+  border-color:#27ae60!important;color:#55efc4!important;
+  animation:pop .3s ease;
+}
+.opt.wrong{
+  background:rgba(231,76,60,.2)!important;
+  border-color:#e74c3c!important;color:#ff7675!important;
+}
+.opt.disabled{cursor:default;pointer-events:none;transform:none!important}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+.tf-options{display:flex;gap:14px;justify-content:center;margin-top:4px}
+.tf-opt{
+  padding:14px 40px;
+  border:2px solid rgba(255,255,255,.2);
+  border-radius:16px;font-size:18px;font-weight:800;
+  cursor:pointer;
+  background:rgba(255,255,255,.07);color:#fff;
+  transition:all .2s;
+}
+.tf-opt:hover{border-color:rgba(255,215,0,.6);background:rgba(255,215,0,.1);transform:translateY(-2px)}
+.tf-opt.correct{background:rgba(39,174,96,.25)!important;border-color:#27ae60!important;color:#55efc4!important}
+.tf-opt.wrong{background:rgba(231,76,60,.2)!important;border-color:#e74c3c!important;color:#ff7675!important}
+.tf-opt.disabled{cursor:default;pointer-events:none;transform:none!important}
+
+.input-area{display:flex;flex-direction:column;align-items:center;gap:12px}
+.input-area input{
+  font-size:24px;font-weight:800;
+  text-align:center;
+  padding:12px 24px;
+  border:2px solid rgba(255,255,255,.25);
+  border-radius:14px;width:160px;
+  direction:ltr;
+  background:rgba(255,255,255,.1);color:#fff;
+  outline:none;transition:border-color .2s;
+  font-family:'Tajawal',sans-serif;
+}
+.input-area input:focus{border-color:#ffd700;background:rgba(255,215,0,.08)}
+.input-area input::placeholder{color:rgba(255,255,255,.35)}
+.hint{font-size:12px;color:rgba(255,255,255,.45);text-align:center}
+
+.submit-btn{
+  background:linear-gradient(135deg,#ffd700,#ff9f43);
+  color:#1a0845;border:none;
+  padding:12px 30px;border-radius:14px;
+  font-size:16px;font-weight:800;cursor:pointer;
+  font-family:'Tajawal',sans-serif;
+  transition:all .2s;box-shadow:0 4px 20px rgba(255,215,0,.3);
+}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(255,215,0,.4)}
+.submit-btn:disabled{background:rgba(255,255,255,.2);color:rgba(255,255,255,.4);cursor:default;transform:none;box-shadow:none}
+
+.feedback{
+  padding:12px 18px;border-radius:12px;
+  font-size:15px;font-weight:700;
+  text-align:center;margin-top:14px;
+  display:none;
+}
+.feedback.correct{background:rgba(39,174,96,.2);color:#55efc4;border:1px solid rgba(39,174,96,.3)}
+.feedback.wrong{background:rgba(231,76,60,.15);color:#ff7675;border:1px solid rgba(231,76,60,.3)}
+
+.nav{display:flex;justify-content:center;gap:12px;margin-top:16px;display:none}
+.nav-btn{
+  padding:11px 26px;border-radius:12px;
+  font-size:14px;font-weight:800;cursor:pointer;
+  border:2px solid rgba(255,215,0,.5);
+  color:#ffd700;background:transparent;
+  font-family:'Tajawal',sans-serif;
+  transition:all .2s;
+}
+.nav-btn:hover{background:rgba(255,215,0,.15);border-color:#ffd700}
+.nav-btn.primary{
+  background:linear-gradient(135deg,#ffd700,#ff9f43);
+  color:#1a0845;border-color:transparent;
+}
+.nav-btn.primary:hover{transform:translateY(-2px);box-shadow:0 4px 15px rgba(255,215,0,.3)}
+
+.result-screen{
+  text-align:center;padding:2.5rem 1.5rem;
+  background:rgba(255,255,255,.07);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:24px;
+  animation:fadeIn .5s ease;
+}
+.big-score{
+  font-size:72px;font-weight:900;
+  background:linear-gradient(135deg,#ffd700,#ff6b9d);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1;
+}
+.score-label{font-size:16px;color:rgba(255,255,255,.5);margin-bottom:16px}
+.result-stats{display:flex;justify-content:center;gap:28px;margin:1.5rem 0;flex-wrap:wrap}
+.rs{text-align:center}
+.rs .val{font-size:32px;font-weight:900}
+.rs .lbl{font-size:12px;color:rgba(255,255,255,.5);margin-top:2px}
+.result-msg{font-size:18px;font-weight:700;color:#ffd700;margin-bottom:1rem}
+.emoji-row{font-size:40px;margin-bottom:12px;letter-spacing:4px}
+
+.grid-vis{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.cell{width:38px;height:38px;border-radius:6px;border:2px solid rgba(255,255,255,.3)}
+.cell.filled{background:linear-gradient(135deg,#6c3fc5,#4a90d9)}
+.cell.empty{background:rgba(255,255,255,.08)}
+
+.clock-container{display:flex;gap:20px;justify-content:center;align-items:center;flex-wrap:wrap}
+.clock-box{
+  background:rgba(255,255,255,.08);border-radius:12px;
+  padding:12px 22px;text-align:center;
+  border:1px solid rgba(255,255,255,.15);
+}
+.clock-box .time{font-size:28px;font-weight:900;color:#ffd700;direction:ltr}
+.clock-box .label{font-size:12px;color:rgba(255,255,255,.5);margin-top:4px}
+.arrow{font-size:24px;color:rgba(255,255,255,.4)}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🎮 لعبة الرياضيات التفاعلية</h1>
+    <p>الصف الرابع الابتدائي</p>
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    <div class="stats">
+      <div class="stat" id="stat-q">السؤال: ١/٣٥</div>
+      <div class="stat" id="stat-s">النقاط: ٠</div>
+      <div class="stat" id="stat-c">✓ ٠  |  ✗ ٠</div>
+    </div>
+  </div>
+  <div id="qarea"></div>
+</div>
+
+<script>
+// Generate stars
+const starsEl=document.getElementById('stars');
+for(let i=0;i<80;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  s.style.cssText=`width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+  starsEl.appendChild(s);
+}
+
+const toAr=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const frac=(n,d)=>`<span class="fraction"><span class="num">${typeof n==='number'?toAr(n):n}</span><span class="den">${typeof d==='number'?toAr(d):d}</span></span>`;
+
+const questions=[
+  {id:1,type:'mc',
+   q:'المستقيمان في الشكل هما مستقيمان ....',
+   visual:()=>`<svg width="220" height="100" viewBox="0 0 220 100">
+     <line x1="20" y1="25" x2="200" y2="25" stroke="#aaa" stroke-width="2.5"/>
+     <line x1="20" y1="65" x2="200" y2="65" stroke="#aaa" stroke-width="2.5"/>
+     <text x="110" y="95" text-anchor="middle" font-size="11" fill="#888">الشكل</text>
+   </svg>`,
+   opts:['متوازيان','متقاطعان','متعامدان','متوازية غير مستقيمة'],ans:0},
+
+  {id:2,type:'mc',
+   q:'الزوج المرتب الذي يصف موقع النجمة ★ في المستوى الإحداثي هو ...',
+   visual:()=>{
+     const w=230,h=195,ox=38,oy=160,s=26;
+     let r=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+     for(let i=0;i<=6;i++){
+       r+=`<line x1="${ox+i*s}" y1="${oy}" x2="${ox+i*s}" y2="${oy-6*s}" stroke="rgba(255,255,255,.12)" stroke-width="1"/>`;
+       r+=`<text x="${ox+i*s}" y="${oy+16}" text-anchor="middle" font-size="12" font-weight="800" fill="rgba(255,255,255,.7)">${toAr(i)}</text>`;
+       r+=`<line x1="${ox}" y1="${oy-i*s}" x2="${ox+6*s}" y2="${oy-i*s}" stroke="rgba(255,255,255,.12)" stroke-width="1"/>`;
+       r+=`<text x="${ox-16}" y="${oy-i*s+4}" text-anchor="middle" font-size="12" font-weight="800" fill="rgba(255,255,255,.7)">${toAr(i)}</text>`;
+     }
+     r+=`<line x1="${ox}" y1="${oy}" x2="${ox+6*s+10}" y2="${oy}" stroke="rgba(255,255,255,.6)" stroke-width="2"/>`;
+     r+=`<line x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy-6*s-10}" stroke="rgba(255,255,255,.6)" stroke-width="2"/>`;
+     const sx=ox+3*s, sy=oy-4*s;
+     r+=`<line x1="${sx}" y1="${oy}" x2="${sx}" y2="${sy}" stroke="rgba(255,215,0,.5)" stroke-width="1.5" stroke-dasharray="5"/>`;
+     r+=`<line x1="${ox}" y1="${sy}" x2="${sx}" y2="${sy}" stroke="rgba(255,215,0,.5)" stroke-width="1.5" stroke-dasharray="5"/>`;
+     r+=`<text x="${sx}" y="${sy+6}" font-size="22" text-anchor="middle" fill="#ffd700">★</text>`;
+     r+=`<text x="${ox+6*s+18}" y="${oy+4}" font-size="13" font-weight="800" fill="rgba(255,255,255,.8)">س</text>`;
+     r+=`<text x="${ox+2}" y="${oy-6*s-14}" font-size="13" font-weight="800" fill="rgba(255,255,255,.8)">ص</text>`;
+     return r+`</svg>`;
+   },
+   opts:['(٣،٤)','(٤،٣)','(٢،٤)','(٣،٥)'],ans:1},
+
+  {id:3,type:'mc',
+   q:'الوحدة المناسبة لقياس طول غرفة الصف هي .....',
+   visual:()=>`<svg width="160" height="100" viewBox="0 0 160 100">
+     <rect x="10" y="10" width="140" height="70" rx="6" fill="rgba(39,174,96,.15)" stroke="#27ae60" stroke-width="2"/>
+     <rect x="50" y="60" width="60" height="20" rx="3" fill="rgba(39,174,96,.2)" stroke="#27ae60" stroke-width="1.5"/>
+     <line x1="10" y1="85" x2="150" y2="85" stroke="#ffd700" stroke-width="1.5" stroke-dasharray="4"/>
+     <text x="80" y="45" text-anchor="middle" font-size="12" fill="rgba(255,255,255,.7)">غرفة الصف</text>
+   </svg>`,
+   opts:['الكيلومتر','المتر','السنتيمتر','الميليمتر'],ans:1},
+
+  {id:4,type:'mc',
+   q:'التقدير المناسب لسعة كوب العصير هو',
+   visual:()=>`<svg width="100" height="110" viewBox="0 0 100 110">
+     <path d="M20 25 L25 85 L75 85 L80 25 Z" fill="rgba(255,159,67,.2)" stroke="#ff9f43" stroke-width="2"/>
+     <ellipse cx="50" cy="25" rx="30" ry="9" fill="rgba(255,159,67,.3)" stroke="#ff9f43" stroke-width="2"/>
+     <ellipse cx="50" cy="85" rx="25" ry="7" fill="rgba(255,159,67,.2)" stroke="#ff9f43" stroke-width="1.5"/>
+     <text x="50" y="105" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.5)">كوب عصير</text>
+   </svg>`,
+   opts:['٢٥٠ ملليتر','٢٥٠ لتر','٢ لتر','٢ ملليتر'],ans:0},
+
+  {id:5,type:'mc',
+   q:'التقدير المناسب لكتلة حقيبة المدرسة هو',
+   visual:()=>`<svg width="120" height="120" viewBox="0 0 120 120">
+     <rect x="15" y="38" width="90" height="68" rx="10" fill="rgba(74,144,217,.2)" stroke="#4a90d9" stroke-width="2"/>
+     <path d="M38 38 L38 26 Q60 13 82 26 L82 38" fill="none" stroke="#4a90d9" stroke-width="2.5"/>
+     <rect x="42" y="56" width="36" height="25" rx="5" fill="rgba(74,144,217,.25)" stroke="#4a90d9" stroke-width="1.5"/>
+     <text x="60" y="114" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.5)">حقيبة مدرسية</text>
+   </svg>`,
+   opts:['٣ جرام','٣ كيلوجرام','٣٠٠ كيلوجرام','٠٫٣ جرام'],ans:1},
+
+  {id:6,type:'mc',
+   q:'وقت البدء ١٢:٠٠ ووقت الانتهاء ٢:٣٠\nكم استغرق النشاط؟',
+   visual:()=>`<div class="clock-container">
+     <div class="clock-box"><div class="time">12:00</div><div class="label">وقت البدء</div></div>
+     <div class="arrow">←</div>
+     <div class="clock-box"><div class="time">2:30</div><div class="label">وقت الانتهاء</div></div>
+   </div>`,isHTML:true,
+   opts:['ساعتان','ساعتان ونصف','ثلاث ساعات','ساعة ونصف'],ans:1},
+
+  {id:7,type:'mc',
+   q:'الكسر الاعتيادي الذي يمثل الجزء المظلل هو',
+   visual:()=>{
+     const c=Array.from({length:8},(_,i)=>i<3);
+     return `<div class="grid-vis">${c.map(f=>`<div class="cell ${f?'filled':'empty'}"></div>`).join('')}</div>`;
+   },isHTML:true,
+   opts:[frac(3,8),frac(5,8),frac(3,5),frac(1,3)],ans:0},
+
+  {id:8,type:'mc',
+   q:'الكسر الاعتيادي الذي يقع عند النقطة (ص) على خط الأعداد هو',
+   visual:()=>`<div style="position:relative;width:290px;height:80px;margin:0 auto">
+     <div style="position:absolute;top:34px;left:0;right:0;height:3px;background:rgba(255,255,255,.3);border-radius:2px"></div>
+     ${[0,1,2,3,4].map(i=>`
+       <div style="position:absolute;top:26px;left:${i*25}%;width:2px;height:20px;background:rgba(255,255,255,.5)"></div>
+       <div style="position:absolute;top:50px;left:${i*25}%;font-size:12px;font-weight:800;color:rgba(255,255,255,.6);transform:translateX(-50%)">${i===0?'٠':i===4?'١':''}</div>
+     `).join('')}
+     <div style="position:absolute;top:26px;left:25%;width:16px;height:16px;border-radius:50%;background:#ff6b9d;transform:translate(-50%,-2px);border:2px solid #fff;box-shadow:0 0 10px rgba(255,107,157,.8)"></div>
+     <div style="position:absolute;top:6px;left:25%;font-size:14px;font-weight:900;color:#ff6b9d;transform:translateX(-50%)">ص</div>
+   </div>`,isHTML:true,
+   opts:[frac(1,2),frac(1,4),frac(3,4),frac(2,3)],ans:1},
+
+  {id:9,type:'mc',
+   q:`إشارة المقارنة الصحيحة: ${frac(5,6)} ⬜ ${frac(7,12)}`,
+   opts:['>','<','=','لا توجد إشارة'],ans:0},
+
+  {id:10,type:'mc',
+   q:`ناتج طرح الكسور: ${frac(8,10)} − ${frac(3,10)} = ؟`,
+   opts:[frac(5,10),frac(5,20),frac(11,10),frac(4,10)],ans:0},
+
+  {id:11,type:'mc',
+   q:`ناتج جمع الكسرين العشريين:\n٠٫٦ + ٠٫٢ = ؟`,
+   opts:['٠٫٨','٠٫٠٨','١٫٨','٠٫٦٢'],ans:0},
+
+  {id:12,type:'mc',
+   q:'الكسر العشري الذي يعبر عن الجزء المظلل (من العشرة) هو',
+   visual:()=>{
+     const c=Array.from({length:10},(_,i)=>i<6);
+     return `<div style="display:flex;gap:5px;justify-content:center">${c.map(f=>`<div style="width:24px;height:44px;border-radius:5px;border:2px solid rgba(255,255,255,.3);background:${f?'linear-gradient(135deg,#6c3fc5,#4a90d9)':'rgba(255,255,255,.08)'}"></div>`).join('')}</div>`;
+   },isHTML:true,
+   opts:['٠٫٦','٠٫٤','٦٫٠','٠٫٠٦'],ans:0},
+
+  {id:13,type:'tf',
+   q:'صح أو خطأ؟\nالشعاع له نقطة بداية واحدة وليس له نهاية'},
+
+  {id:14,type:'tf',
+   q:'صح أو خطأ؟\nالشكلان التاليان متطابقان (نفس الشكل والحجم)',
+   visual:()=>`<svg width="200" height="80" viewBox="0 0 200 80">
+     <rect x="15" y="12" width="55" height="55" rx="4" fill="rgba(74,144,217,.2)" stroke="#4a90d9" stroke-width="2"/>
+     <rect x="130" y="12" width="55" height="55" rx="4" fill="rgba(74,144,217,.2)" stroke="#4a90d9" stroke-width="2"/>
+   </svg>`,ans:true},
+
+  {id:15,type:'tf',
+   q:'صح أو خطأ؟\nنوع التحويل الهندسي التالي هو الانعكاس',
+   visual:()=>`<svg width="210" height="85" viewBox="0 0 210 85">
+     <polygon points="25,65 70,15 70,65" fill="rgba(39,174,96,.2)" stroke="#27ae60" stroke-width="2"/>
+     <line x1="105" y1="5" x2="105" y2="80" stroke="#ff6b9d" stroke-width="2" stroke-dasharray="5"/>
+     <polygon points="140,65 140,15 185,65" fill="rgba(39,174,96,.2)" stroke="#27ae60" stroke-width="2"/>
+   </svg>`,ans:true},
+
+  {id:16,type:'tf',
+   q:'صح أو خطأ؟\nفي الكسر العشري ٥٤٫٢٨ الرقم ٢ يقع في منزلة الأجزاء من عشرة',ans:true},
+
+  {id:17,type:'tf',
+   q:'صح أو خطأ؟\n٥٫٣٠ = ٥٫٣',ans:true},
+
+  {id:18,type:'tf',
+   q:'صح أو خطأ؟\n١٫٨٥ > ١٫٩',ans:false},
+
+  {id:19,type:'open',
+   q:'العدد الذي يقع عند النقطة (ب) على خط الأعداد هو .........',
+   visual:()=>{
+     const nums=[40,45,50,55,60,65,70];
+     const bAt=55;
+     const pct=(bAt-40)/(70-40)*100;
+     return `<div style="position:relative;width:290px;height:72px;margin:0 auto">
+       <div style="position:absolute;top:30px;left:0;right:0;height:3px;background:rgba(255,255,255,.3);border-radius:2px"></div>
+       ${nums.map((n,i)=>`
+         <div style="position:absolute;top:22px;left:${(i/6)*100}%;width:2px;height:18px;background:rgba(255,255,255,.4)"></div>
+         ${i%2===0?`<div style="position:absolute;top:44px;left:${(i/6)*100}%;font-size:11px;font-weight:700;color:rgba(255,255,255,.5);transform:translateX(-50%)">${toAr(n)}</div>`:''}`).join('')}
+       <div style="position:absolute;top:22px;left:${pct}%;width:14px;height:14px;border-radius:50%;background:#ff6b9d;transform:translate(-50%,-2px);border:2px solid #fff;box-shadow:0 0 8px rgba(255,107,157,.6)"></div>
+       <div style="position:absolute;top:5px;left:${pct}%;font-size:13px;font-weight:800;color:#ff6b9d;transform:translateX(-50%)">ب</div>
+     </div>`;
+   },isHTML:true,ans:'55',hint:'اكتب الرقم بالأرقام الإنجليزية'},
+
+  {id:20,type:'open',
+   q:'النقطة (أ) في المستوى الإحداثي تقع عند (٥، ٨)\nفإن الإحداثي السيني (س) يساوي ........',
+   ans:'5',hint:'اكتب الرقم'},
+
+  {id:21,type:'open',
+   q:'عدد محاور التماثل في المربع يساوي .......',
+   visual:()=>`<svg width="140" height="140" viewBox="0 0 140 140">
+     <rect x="20" y="20" width="100" height="100" rx="4" fill="rgba(255,215,0,.1)" stroke="#ffd700" stroke-width="2.5"/>
+     <line x1="70" y1="5" x2="70" y2="135" stroke="#ff6b9d" stroke-width="1.5" stroke-dasharray="5" opacity="0.7"/>
+     <line x1="5" y1="70" x2="135" y2="70" stroke="#ff6b9d" stroke-width="1.5" stroke-dasharray="5" opacity="0.7"/>
+     <line x1="20" y1="20" x2="120" y2="120" stroke="#ff9f43" stroke-width="1.5" stroke-dasharray="5" opacity="0.6"/>
+     <line x1="120" y1="20" x2="20" y2="120" stroke="#ff9f43" stroke-width="1.5" stroke-dasharray="5" opacity="0.6"/>
+   </svg>`,
+   ans:'4',hint:'عدّي الخطوط المتقاطعة داخل المربع'},
+
+  {id:22,type:'open',
+   q:'يبلغ طول القلم في الصورة التالية ....... سم',
+   visual:()=>`<svg width="260" height="80" viewBox="0 0 260 80">
+     <line x1="15" y1="45" x2="245" y2="45" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+     ${Array.from({length:13},(_,i)=>`
+       <line x1="${15+i*18}" y1="${i%2===0?34:38}" x2="${15+i*18}" y2="50" stroke="rgba(255,255,255,.5)" stroke-width="1"/>
+       ${i%2===0?`<text x="${15+i*18}" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="rgba(255,255,255,.6)">${toAr(i)}</text>`:''}`).join('')}
+     <rect x="15" y="35" width="126" height="15" rx="3" fill="rgba(255,159,67,.35)" stroke="#ff9f43" stroke-width="2"/>
+     <polygon points="141,35 141,50 152,42" fill="#ff9f43"/>
+     <text x="78" y="44" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.7)">قلم</text>
+     <line x1="15" y1="58" x2="15" y2="65" stroke="#ffd700" stroke-width="1.5"/>
+     <line x1="141" y1="58" x2="141" y2="65" stroke="#ffd700" stroke-width="1.5"/>
+     <line x1="15" y1="62" x2="141" y2="62" stroke="#ffd700" stroke-width="1.5"/>
+     <text x="78" y="75" text-anchor="middle" font-size="10" font-weight="700" fill="#ffd700">٧ سم</text>
+   </svg>`,
+   ans:'7',hint:'القلم يبدأ من الصفر على المسطرة'},
+
+  {id:23,type:'open',
+   q:'محيط المربع التالي يساوي ........ م',
+   visual:()=>`<svg width="160" height="160" viewBox="0 0 160 160">
+     <rect x="20" y="20" width="120" height="120" rx="4" fill="rgba(74,144,217,.12)" stroke="#4a90d9" stroke-width="2.5"/>
+     <text x="80" y="14" text-anchor="middle" font-size="13" fill="#4a90d9" font-weight="800">٦ م</text>
+     <text x="154" y="84" text-anchor="start" font-size="13" fill="#4a90d9" font-weight="800">٦ م</text>
+   </svg>`,
+   ans:'24',hint:'المحيط = عدد الأضلاع × طول الضلع'},
+
+  {id:24,type:'open',
+   q:'مساحة المستطيل التالي تساوي ........ متر مربع',
+   visual:()=>`<svg width="210" height="130" viewBox="0 0 210 130">
+     <rect x="15" y="20" width="160" height="90" rx="4" fill="rgba(39,174,96,.12)" stroke="#27ae60" stroke-width="2.5"/>
+     <text x="95" y="14" text-anchor="middle" font-size="13" fill="#27ae60" font-weight="800">٨ م</text>
+     <text x="183" y="70" text-anchor="start" font-size="13" fill="#27ae60" font-weight="800">٤ م</text>
+   </svg>`,
+   ans:'32',hint:'المساحة = الطول × العرض'},
+
+  {id:25,type:'open',
+   q:'حجم الشكل ثلاثي الأبعاد التالي = ........ وحدة مكعبة',
+   visual:()=>`<svg width="200" height="140" viewBox="0 0 200 140">
+     ${Array.from({length:2},(_,row)=>Array.from({length:3},(_,col)=>{
+       const x=30+col*40-row*20, y=70-row*22;
+       return `<g>
+         <path d="M${x},${y+12} L${x+20},${y+4} L${x+40},${y+12} L${x+20},${y+20} Z" fill="rgba(108,63,197,.45)" stroke="rgba(180,140,255,.7)" stroke-width="1.2"/>
+         <path d="M${x},${y+12} L${x},${y+28} L${x+20},${y+36} L${x+20},${y+20} Z" fill="rgba(74,144,217,.45)" stroke="rgba(140,190,255,.7)" stroke-width="1.2"/>
+         <path d="M${x+40},${y+12} L${x+40},${y+28} L${x+20},${y+36} L${x+20},${y+20} Z" fill="rgba(108,63,197,.65)" stroke="rgba(180,140,255,.9)" stroke-width="1.2"/>
+       </g>`;
+     }).join('')).join('')}
+     <text x="100" y="132" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.45)">كم عدد المكعبات؟</text>
+   </svg>`,
+   ans:'6',hint:'عدّي المكعبات الظاهرة في الشكل'},
+
+  {id:26,type:'open',
+   q:`أوجدي العدد المناسب لملء الفراغ:\n${frac(3,4)} = ${frac('؟',8)}`,
+   ans:'6',hint:'اضرب البسط والمقام في نفس العدد'},
+
+  {id:27,type:'open',
+   q:`حوّلي العدد الكسري إلى كسر غير فعلي:\n٣ و ${frac(2,7)} = ${frac('؟',7)}`,
+   ans:'23',hint:'(٣ × ٧) + ٢ = ؟'},
+
+  {id:28,type:'open',
+   q:'قربي الكسر العشري ٤٫٧ إلى أقرب عدد صحيح = ............',
+   ans:'5',hint:'انظري إلى الرقم بعد الفاصلة'},
+
+  {id:29,type:'open',
+   q:'في سلة ٢٠ فاكهة، نصفها تفاح، وستة برتقال، والباقي عنب. كم حبة عنب؟',
+   ans:'4',hint:'٢٠ ÷ ٢ = ١٠ تفاح، ثم ١٠ - ٦ = ؟'},
+
+  {id:30,type:'open',
+   q:'لدى ليلى ٣ قمصان وأربعة تنانير مختلفة. كم زياً مختلفاً يمكن أن ترتديه؟',
+   ans:'12',hint:'عدد القمصان × عدد التنانير'},
+
+  {id:31,type:'mc',
+   q:'ضعي دائرة حول العدد الفردي من الأعداد التالية',
+   opts:['٢٨','٦٤','٥٧','٩٢'],ans:2},
+
+  {id:32,type:'mc',
+   q:'نصف العدد ١٤ يساوي ......',
+   opts:['٥','٦','٧','٨'],ans:2},
+
+  {id:33,type:'mc',
+   q:'ما هو الكسر العشري التالي في النمط؟\n٠٫١ ، ٠٫٣ ، ٠٫٥ ، .....',
+   opts:['٠٫٦','٠٫٧','٠٫٨','٠٫٩'],ans:1},
+
+  {id:34,type:'open',
+   q:'مكمل العدد ٨٠ إلى المئة هو ......',
+   ans:'20',hint:'١٠٠ - ٨٠ = ؟'},
+
+  {id:35,type:'open',
+   q:'أكملي الفراغ:\n...... + ٧ = ٢٥',
+   ans:'18',hint:'٢٥ - ٧ = ؟'}
+];
+
+let cur=0,score=0,corr=0,wrng=0;
+
+function updateStats(){
+  document.getElementById('prog').style.width=((cur)/questions.length*100)+'%';
+  document.getElementById('stat-q').textContent='السؤال: '+toAr(cur+1)+'/'+toAr(questions.length);
+  document.getElementById('stat-s').textContent='النقاط: '+toAr(score);
+  document.getElementById('stat-c').textContent='✓ '+toAr(corr)+'  |  ✗ '+toAr(wrng);
+}
+
+function render(){
+  if(cur>=questions.length){showResult();return;}
+  const q=questions[cur];
+  updateStats();
+  const area=document.getElementById('qarea');
+
+  let html=`<div class="question-card">
+    <div class="q-header">
+      <span class="q-num">السؤال ${toAr(q.id)} من ${toAr(questions.length)}</span>
+      <span class="q-badge">${q.type==='mc'?'اختيار من متعدد':q.type==='tf'?'صح أو خطأ':'إجابة مكتوبة'}</span>
+    </div>
+    <div class="q-text">${q.q.replace(/\n/g,'<br>')}</div>`;
+
+  if(q.visual) html+=`<div class="visual-area" id="vis-${q.id}"></div>`;
+
+  if(q.type==='mc'){
+    html+=`<div class="options" id="opts">`;
+    q.opts.forEach((o,i)=>html+=`<div class="opt" onclick="pickMC(${i})">${o}</div>`);
+    html+=`</div>`;
+  } else if(q.type==='tf'){
+    html+=`<div class="tf-options" id="opts">
+      <div class="tf-opt" onclick="pickTF(true)">✓ صحيح</div>
+      <div class="tf-opt" onclick="pickTF(false)">✗ خطأ</div>
+    </div>`;
+  } else {
+    html+=`<div class="input-area">
+      ${q.hint?`<div class="hint">${q.hint}</div>`:''}
+      <input type="number" id="userans" placeholder="اكتب هنا"/>
+      <button class="submit-btn" onclick="pickOpen()">✓ تحقق</button>
+    </div>`;
+  }
+
+  html+=`<div id="feedback" class="feedback"></div>`;
+  html+=`<div class="nav" id="nav">
+    <button class="nav-btn primary" onclick="nextQ()">السؤال التالي ←</button>
+  </div></div>`;
+
+  area.innerHTML=html;
+
+  if(q.visual){
+    const vis=document.getElementById('vis-'+q.id);
+    if(vis) vis.innerHTML=q.visual();
+  }
+}
+
+function showFeedback(isOk,ans){
+  const fb=document.getElementById('feedback');
+  fb.style.display='block';
+  if(isOk){
+    fb.className='feedback correct';
+    fb.innerHTML='✓ ممتاز! إجابة صحيحة 🌟';
+    score+=10;corr++;
+  } else {
+    fb.className='feedback wrong';
+    fb.innerHTML='✗ خطأ. الإجابة الصحيحة: <strong>'+ans+'</strong>';
+    wrng++;
+  }
+  document.getElementById('nav').style.display='flex';
+  updateStats();
+}
+
+function pickMC(i){
+  const q=questions[cur];
+  document.querySelectorAll('.opt').forEach(o=>o.classList.add('disabled'));
+  document.querySelectorAll('.opt')[q.ans].classList.add('correct');
+  if(i!==q.ans) document.querySelectorAll('.opt')[i].classList.add('wrong');
+  showFeedback(i===q.ans, q.opts[q.ans].replace(/<[^>]+>/g,''));
+}
+
+function pickTF(val){
+  const q=questions[cur];
+  const ans=q.ans!==false?true:false;
+  const actualAns= q.ans===undefined?true:q.ans;
+  document.querySelectorAll('.tf-opt').forEach(o=>o.classList.add('disabled'));
+  document.querySelectorAll('.tf-opt')[actualAns?0:1].classList.add('correct');
+  if(val!==actualAns) document.querySelectorAll('.tf-opt')[val?0:1].classList.add('wrong');
+  showFeedback(val===actualAns, actualAns?'صحيح':'خطأ');
+}
+
+function pickOpen(){
+  const q=questions[cur];
+  const inp=document.getElementById('userans');
+  const val=inp.value.trim();
+  if(!val)return;
+  inp.disabled=true;
+  document.querySelector('.submit-btn').disabled=true;
+  const isOk=val===q.ans;
+  inp.style.borderColor=isOk?'#27ae60':'#e74c3c';
+  inp.style.background=isOk?'rgba(39,174,96,.15)':'rgba(231,76,60,.1)';
+  showFeedback(isOk, q.ans);
+}
+
+function nextQ(){cur++;render();}
+
+function showResult(){
+  document.getElementById('prog').style.width='100%';
+  const pct=Math.round(score/(questions.length*10)*100);
+  let msg='',em='';
+  if(pct>=90){msg='ممتازة! أنتِ نجمة الرياضيات!';em='🌟🌟🌟';}
+  else if(pct>=70){msg='جيدة جداً! استمري في التقدم!';em='⭐⭐';}
+  else if(pct>=50){msg='جيدة! تدربي أكثر لتحسين نتيجتك!';em='⭐';}
+  else{msg='لا بأس! الممارسة مفتاح النجاح!';em='💪';}
+
+  document.getElementById('qarea').innerHTML=`
+  <div class="result-screen">
+    <div class="emoji-row">${em}</div>
+    <div class="big-score">${toAr(score)}</div>
+    <div class="score-label">نقطة من ${toAr(questions.length*10)}</div>
+    <div class="result-msg">${msg}</div>
+    <div class="result-stats">
+      <div class="rs"><div class="val" style="color:#27ae60">${toAr(corr)}</div><div class="lbl">إجابات صحيحة</div></div>
+      <div class="rs"><div class="val" style="color:#e74c3c">${toAr(wrng)}</div><div class="lbl">إجابات خاطئة</div></div>
+      <div class="rs"><div class="val" style="color:#ffd700">${toAr(pct)}%</div><div class="lbl">النسبة</div></div>
+    </div>
+    <button class="submit-btn" onclick="restart()" style="font-size:16px;padding:14px 36px">إعادة اللعبة 🔄</button>
+  </div>`;
+}
+
+function restart(){cur=0;score=0;corr=0;wrng=0;render();}
+render();
+</script>
+</body>
+</html>
